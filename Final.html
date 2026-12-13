@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CvSU-Queue | Student, Teacher & Admin Portal</title>
+    <link rel="stylesheet" href="Final.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- ==================== VIEW 1: LOGIN & REGISTRATION PAGE ==================== -->
+<div id="loginView" class="view-section active">
+    <div class="login-wrapper">
+        <div class="card">
+            <div class="logo-box">CvSU</div>
+            <h2 style="text-align: center;">CvSU-Queue Portal</h2>
+            <p class="subtitle" style="text-align: center;">Campus Appointment & Queueing System (Student, Faculty & Admin)</p>
+
+            <div id="loginAlert" class="alert alert-error"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="studentIdInput">ID Number / CvSU Email</label>
+                    <input type="text" id="studentIdInput" placeholder="e.g., 2026102401, FAC-101, or ADMIN-01" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="passwordInput">Password</label>
+                    <input type="password" id="passwordInput" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">LOGIN</button>
+            </form>
+
+            <div style="margin-top: 1.25rem; text-align: center; font-size: 0.83rem; color: var(--text-muted);">
+                <p><strong>Quick Demo Login (Password: password123):</strong></p>
+                <div class="demo-grid">
+                    <button type="button" onclick="fillDemoLogin('2026102401')" class="btn btn-secondary btn-sm">Student</button>
+                    <button type="button" onclick="fillDemoLogin('FAC-101')" class="btn btn-secondary btn-sm">Teacher/Staff</button>
+                    <button type="button" onclick="fillDemoLogin('ADMIN-01')" class="btn btn-secondary btn-sm">Admin</button>
+                </div>
+            </div>
+
+            <div style="margin-top: 0.75rem; text-align: center;">
+                <button type="button" id="toggleRegisterBtn" class="btn btn-outline-green" style="width: 100%;">
+                    + Register New Student Account
+                </button>
+            </div>
+
+            <form id="registerForm" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                <h3 style="font-size: 1rem;">Add New Student Account</h3>
+                <p class="subtitle" style="margin-bottom: 0.85rem;">Create a new Student ID that can immediately sign in.</p>
+
+                <div id="registerAlert" class="alert"></div>
+
+                <div class="form-group">
+                    <label for="regStudentId">New Student ID</label>
+                    <input type="text" id="regStudentId" placeholder="e.g., 2026102405" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regFullName">Full Name</label>
+                    <input type="text" id="regFullName" placeholder="e.g., Pedro Penduko" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regCourse">Course & Section</label>
+                    <input type="text" id="regCourse" value="BSIT 3-5" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">CvSU Email (Optional)</label>
+                    <input type="email" id="regEmail" placeholder="e.g., pedro.penduko@cvsu.edu.ph">
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" placeholder="Create password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">SAVE & ADD ACCOUNT</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== VIEW 2: STUDENT DASHBOARD ==================== -->
+<div id="dashboardView" class="view-section">
+    <nav class="navbar">
+        <div class="brand">
+            <span>CvSU-Queue</span>
+            <span class="badge-gold">STUDENT PORTAL</span>
+        </div>
+        <button onclick="logoutUser()" class="btn btn-outline">Logout</button>
+    </nav>
+
+    <div class="container">
+        <p id="welcomeText" style="font-weight: 600; margin-bottom: 0.75rem; color: var(--cvsu-green);">Welcome, Student!</p>
+
+        <div id="smsAlertBanner" class="alert alert-info" style="display: block;">
+            <strong>SMS/Email Reminder Active:</strong> You will receive an alert when 2 numbers remain before your turn.
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <h3>ACTIVE TICKET STATUS</h3>
+                <button id="simulateNextBtn" class="btn btn-secondary btn-sm">Advance Queue +1</button>
+            </div>
+
+            <div id="activeTicketSection"></div>
+
+            <div class="btn-group">
+                <button onclick="switchView('bookingView')" class="btn btn-primary">+ BOOK APPT</button>
+                <button onclick="document.getElementById('historyCard').scrollIntoView({behavior:'smooth'})" class="btn btn-secondary">MY HISTORY</button>
+            </div>
+        </div>
+
+        <div id="historyCard" class="card">
+            <h3>Appointment & Ticket History</h3>
+            <p class="subtitle">Track your scheduled or cancelled campus appointments.</p>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Office & Service</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== VIEW 3: STUDENT BOOKING & TICKET PAGE ==================== -->
+<div id="bookingView" class="view-section">
+    <nav class="navbar">
+        <div class="brand">
+            <span>CvSU-Queue</span>
+            <span class="badge-gold">BOOKING</span>
+        </div>
+        <button onclick="switchView('dashboardView')" class="btn btn-outline">← Dashboard</button>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h2>New Appointment Request</h2>
+            <p class="subtitle">Select your target campus office, service type, and an available weekday schedule.</p>
+
+            <div id="bookingAlert" class="alert"></div>
+
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label for="officeSelect">Select Department / Office</label>
+                    <select id="officeSelect" required>
+                        <option value="Registrar's Office">Registrar's Office</option>
+                        <option value="Cashier's Office">Cashier's Office</option>
+                        <option value="University Clinic">University Clinic</option>
+                        <option value="Guidance Office">Guidance Office</option>
+                        <option value="Faculty Consultation (DIT)">Faculty Consultation (DIT)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="serviceSelect">Select Service Type</label>
+                    <select id="serviceSelect" required>
+                        <option value="Request Transcript of Records">Request Transcript of Records</option>
+                        <option value="Request CvSU Certifications">Request CvSU Certifications</option>
+                        <option value="Tuition / Miscellaneous Payment">Tuition / Miscellaneous Payment</option>
+                        <option value="Medical Clearance / Consultation">Medical Clearance / Consultation</option>
+                        <option value="Academic / Capstone Advising">Academic / Capstone Advising</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dateInput">Preferred Date (Weekdays Only — Past Dates & Weekends Disabled)</label>
+                    <input type="date" id="dateInput" required>
+                    <small id="dateHint" style="display: block; margin-top: 0.35rem; color: var(--text-muted);"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="slotSelect">Preferred Time Slot</label>
+                    <select id="slotSelect" required></select>
+                </div>
+
+                <button type="submit" id="confirmBookingBtn" class="btn btn-primary">CONFIRM & GENERATE TICKET</button>
+            </form>
+        </div>
+
+        <div id="confirmedTicketCard" class="card" style="display: none;">
+            <div class="ticket-box" style="text-align: center;">
+                <p style="font-weight: 700; color: var(--cvsu-green);">CONFIRMED TICKET SUMMARY</p>
+                <div id="generatedTicketNumber" class="ticket-number">#A-043</div>
+                <p id="generatedTicketDetails" style="font-size: 0.88rem; margin-top: 0.35rem;"></p>
+
+                <div class="qr-container">
+                    <div id="qrcode"></div>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.75rem;">
+                        Show this QR code at the service counter on arrival.
+                    </p>
+                </div>
+
+                <button id="downloadTicketBtn" class="btn btn-primary" style="margin-bottom: 0.5rem;">SAVE TICKET</button>
+                <button onclick="switchView('dashboardView')" class="btn btn-secondary">VIEW ON DASHBOARD</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== VIEW 4: TEACHER / FACULTY & STAFF PORTAL ==================== -->
+<div id="teacherView" class="view-section">
+    <nav class="navbar">
+        <div class="brand">
+            <span>CvSU-Queue</span>
+            <span class="badge-gold">TEACHER / STAFF PORTAL</span>
+        </div>
+        <button onclick="logoutUser()" class="btn btn-outline">Logout</button>
+    </nav>
+
+    <div class="container">
+        <p id="teacherWelcomeText" style="font-weight: 600; margin-bottom: 0.75rem; color: var(--cvsu-green);">Welcome, Faculty!</p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">NOW SERVING</div>
+                <div id="teacherNowServing" class="stat-value">#A-038</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">WAITING IN QUEUE</div>
+                <div id="teacherWaitingCount" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">COMPLETED TODAY</div>
+                <div id="teacherCompletedCount" class="stat-value">0</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+                <div>
+                    <h3>Queue Counter & Student Consultation List</h3>
+                    <p class="subtitle" style="margin-bottom: 0;">Call the next student ticket or mark scheduled appointments as served.</p>
+                </div>
+                <button id="teacherCallNextBtn" class="btn btn-primary" style="width: auto;">Call Next Number (+1)</button>
+            </div>
+
+            <div class="form-group">
+                <label for="teacherOfficeFilter">Filter by Office / Department</label>
+                <select id="teacherOfficeFilter" onchange="renderTeacherDashboard()">
+                    <option value="ALL">All Campus Offices & Consultations</option>
+                    <option value="Faculty Consultation (DIT)">Faculty Consultation (DIT)</option>
+                    <option value="Registrar's Office">Registrar's Office</option>
+                    <option value="Cashier's Office">Cashier's Office</option>
+                    <option value="University Clinic">University Clinic</option>
+                    <option value="Guidance Office">Guidance Office</option>
+                </select>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Student</th>
+                            <th>Office & Service</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherQueueTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== VIEW 5: ADMIN PORTAL ==================== -->
+<div id="adminView" class="view-section">
+    <nav class="navbar">
+        <div class="brand">
+            <span>CvSU-Queue</span>
+            <span class="badge-gold">ADMIN CONTROL PANEL</span>
+        </div>
+        <button onclick="logoutUser()" class="btn btn-outline">Logout</button>
+    </nav>
+
+    <div class="container">
+        <p id="adminWelcomeText" style="font-weight: 600; margin-bottom: 0.75rem; color: var(--cvsu-green);">Welcome, Administrator!</p>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">TOTAL USERS</div>
+                <div id="adminTotalUsers" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">PENDING APPTS</div>
+                <div id="adminPendingAppts" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">COMPLETED APPTS</div>
+                <div id="adminCompletedAppts" class="stat-value">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">SLOT LIMIT / WINDOW</div>
+                <div id="adminSlotLimitStat" class="stat-value">2</div>
+            </div>
+        </div>
+
+        <!-- System Rules & Slot Settings -->
+        <div class="card">
+            <h3>Queue & Schedule Settings</h3>
+            <p class="subtitle">Control maximum students per time slot and school closure rules.</p>
+            <div id="adminSettingsAlert" class="alert"></div>
+
+            <div class="inline-row">
+                <div class="form-group">
+                    <label for="adminMaxSlotsInput">Max Slots Per Time Window</label>
+                    <input type="number" id="adminMaxSlotsInput" min="1" max="50" value="2">
+                </div>
+                <div class="form-group">
+                    <label for="adminWeekendRuleSelect">Weekend School Closure Rule</label>
+                    <select id="adminWeekendRuleSelect">
+                        <option value="closed">Closed on Weekends (Sat & Sun Disabled)</option>
+                        <option value="open">Open on Weekends (Special Campus Event)</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="saveAdminSettings()" class="btn btn-primary">SAVE SYSTEM SETTINGS</button>
+        </div>
+
+        <!-- Account Management -->
+        <div class="card">
+            <h3>Manage User Accounts (Students, Teachers, Admins)</h3>
+            <p class="subtitle">Create new faculty/admin accounts or remove existing accounts.</p>
+            <div id="adminUserAlert" class="alert"></div>
+
+            <form id="adminAddUserForm" style="margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid #e5e7eb;">
+                <div class="inline-row">
+                    <div class="form-group">
+                        <label for="adminNewId">User ID</label>
+                        <input type="text" id="adminNewId" placeholder="e.g., FAC-102 or 2026102499" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminNewName">Full Name</label>
+                        <input type="text" id="adminNewName" placeholder="e.g., Prof. Clara Reyes" required>
+                    </div>
+                </div>
+                <div class="inline-row">
+                    <div class="form-group">
+                        <label for="adminNewRole">Role</label>
+                        <select id="adminNewRole">
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher / Staff</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminNewDept">Course / Department</label>
+                        <input type="text" id="adminNewDept" placeholder="e.g., BSIT 3-5 or DIT Faculty" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminNewPass">Password</label>
+                        <input type="text" id="adminNewPass" value="password123" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-outline-green" style="width: 100%;">+ ADD USER ACCOUNT</button>
+            </form>
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Course / Dept</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- All Campus Appointments -->
+        <div class="card">
+            <h3>Master Appointment & Queue Log</h3>
+            <p class="subtitle">Monitor or override all campus bookings across every department.</p>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Student ID</th>
+                            <th>Office & Service</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                            <th>Override</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminApptsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    Cavite State University - Bacoor City Campus | SDLC Activity No. 3 Prototype<br>
+    <button onclick="resetDemoData()" class="btn btn-secondary btn-sm" style="margin-top: 0.5rem;">Reset Demo Data</button>
+</footer>
+
+<script src="Final.js"></script>
+</body>
+</html>
